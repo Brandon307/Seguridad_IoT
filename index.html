@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seguridad IoT - Dispositivos</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            padding-top: 70px;
+            padding-bottom: 80px;
+            background-color: #0d0d0d;
+            color: #f8f9fa;
+        }
+        footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+        }
+        .status-badge {
+            font-size: 0.9rem;
+        }
+        .card-custom {
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+        }
+        .btn-purple {
+            background-color: #8a2be2;
+            border-color: #8a2be2;
+            color: #fff;
+        }
+        .btn-purple:hover {
+            background-color: #9955e2;
+            border-color: #9955e2;
+            color: #fff;
+        }
+        .table-dark .table-hover tbody tr:hover {
+            --bs-table-bg-hover: #331a54;
+        }
+        .form-control.text-bg-dark, .form-select.text-bg-dark {
+            background-color: #333;
+            color: #fff;
+            border-color: #555;
+        }
+        .form-control.text-bg-dark:focus, .form-select.text-bg-dark:focus {
+            background-color: #333;
+            color: #fff;
+            border-color: #8a2be2;
+            box-shadow: 0 0 0 0.25rem rgba(138, 43, 226, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-dark text-light">
+    <!-- Navbar y Main Content -->
+    <nav class="navbar navbar-dark bg-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">Administrar Dispositivos</a>
+            <a class="btn btn-sm btn-purple" href="monitor.html">Ir a Monitoreo</a>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <div class="card mb-4 shadow-lg card-custom">
+            <div class="card-body">
+                <h5 class="card-title text-white">Agregar nuevo dispositivo</h5>
+                <form id="deviceForm" class="row g-2">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control text-bg-dark" id="name_camara" placeholder="Nombre Cámara" required>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="text" class="form-control text-bg-dark" id="name_puerta" placeholder="Nombre Puerta" required>
+                    </div>
+                    <div class="col-md-2">
+                        <select id="status_camara_field" class="form-select text-bg-dark">
+                            <option value="Inactivo" selected>Inactivo</option>
+                            <option value="Activo">Activo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select id="status_puerta_field" class="form-select text-bg-dark">
+                            <option value="Bloqueada" selected>Bloqueada</option>
+                            <option value="Abierta">Abierta</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-purple mt-2">Agregar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-lg card-custom">
+            <div class="card-body">
+                <h5 class="card-title text-white">Dispositivos existentes</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped table-hover" id="devicesTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cámara</th>
+                                <th>Puerta</th>
+                                <th>Status Cámara</th>
+                                <th>Status Puerta</th>
+                                <th>Fecha</th>
+                                <th>Imagen</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <button class="btn btn-sm btn-purple mt-2" id="refreshBtn">Actualizar</button>
+            </div>
+                  <h5 class="modal-title" id="messageModalLabel">Mensaje</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div> </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-2 border-top text-center small">
+        Programador: Brandon — Administración Dispositivos IoT
+    </footer>
+
+    <!-- Modal de confirmación (reemplaza a confirm()) -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-dark">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmModalLabel">Confirmar</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirmButton">Aceptar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de mensaje (reemplaza a alert()) -->
+    <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="messageModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-dark">
+                <div class="modal-header">
+    </main>
+
+    <footer class="bg-dark text-white py-2 border-top text-center small">
+      Programador: Brandon — Administración Dispositivos IoT
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./js/app.js"></script>
+  </body>
+</html>
